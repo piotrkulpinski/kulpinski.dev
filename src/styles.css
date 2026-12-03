@@ -6,8 +6,9 @@
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-@custom-variant prose-inline-code (&.prose
-  :where(:not(pre) > code):not(:where([class~="not-prose"] *)));
+@custom-variant prose-inline-code (
+  &.prose :where(:not(pre) > code):not(:where([class~="not-prose"] *))
+);
 
 @theme static {
   --color-*: initial;
