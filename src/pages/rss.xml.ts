@@ -5,6 +5,7 @@ import { getContainerRenderer as getPreactRenderer } from "@astrojs/preact"
 import rss from "@astrojs/rss"
 import type { APIRoute } from "astro"
 import { experimental_AstroContainer as AstroContainer } from "astro/container"
+import { parse } from "node-html-parser"
 import { getPosts } from "~/posts"
 
 /**
@@ -12,22 +13,36 @@ import { getPosts } from "~/posts"
  * copy of themed images, removes interactive islands, and makes every link and image absolute.
  */
 const toFeedHtml = (html: string, link: URL) => {
-  return (
-    html
-      // `ThemedImage` renders a light and a dark image. Readers would show both, so keep the light one.
-      .replace(/<img\b[^>]*class="hidden dark:block"[^>]*>/g, "")
-      // Islands need the site's scripts to run, which readers never load, so link to the demo instead.
-      .replace(
-        /<astro-island\b[\s\S]*?<\/astro-island>/g,
-        `<p><a href="${link}">Try the interactive demo on the website.</a></p>`,
-      )
-      .replace(/<(script|style)\b[\s\S]*?<\/\1>/g, "")
-      .replace(
-        /\s(href|src)="(\/[^/"][^"]*|\/)"/g,
-        (_, attr, path) => ` ${attr}="${new URL(path, link)}"`,
-      )
-      .replace(/\ssrcset="[^"]*"/g, "")
-  )
+  const root = parse(html)
+
+  // `ThemedImage` renders a light and a dark image. Readers would show both, so keep the light one.
+  for (const image of root.querySelectorAll("img")) {
+    if (image.classList.contains("dark:block")) image.remove()
+  }
+
+  // Islands need the site's scripts to run, which readers never load, so link to the demo instead.
+  for (const island of root.querySelectorAll("astro-island")) {
+    island.replaceWith(`<p><a href="${link}">Try the interactive demo on the website.</a></p>`)
+  }
+
+  for (const element of root.querySelectorAll("script, style")) {
+    element.remove()
+  }
+
+  for (const element of root.querySelectorAll("[href], [src]")) {
+    for (const attribute of ["href", "src"]) {
+      const value = element.getAttribute(attribute)
+      // Absolute URLs stay untouched, so the serializer leaves their attributes as they were.
+      if (value && !URL.canParse(value)) element.setAttribute(attribute, new URL(value, link).href)
+    }
+  }
+
+  // Responsive candidates point at relative paths, and readers do fine with the single `src`.
+  for (const element of root.querySelectorAll("[srcset]")) {
+    element.removeAttribute("srcset")
+  }
+
+  return root.toString()
 }
 
 export const GET: APIRoute = async ({ site }) => {
