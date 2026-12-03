@@ -1,7 +1,7 @@
 ---
 import type { CollectionEntry } from "astro:content"
 import Row from "~/components/global/Row.astro"
-import { formatDate, formatMonthDay } from "~/utils"
+import { formatDate } from "@underpin/utils"
 
 interface Props {
   posts: CollectionEntry<"posts">[]
@@ -11,7 +11,9 @@ interface Props {
 const { posts, dateStyle = "full" } = Astro.props
 
 function formatAside(date: Date) {
-  return dateStyle === "monthDay" ? formatMonthDay(date) : formatDate(date)
+  return dateStyle === "monthDay"
+    ? formatDate(date, { month: "short", day: "numeric" })
+    : formatDate(date)
 }
 ---
 

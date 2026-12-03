@@ -1,4 +1,5 @@
 ---
+import { uniq } from "@underpin/utils"
 import Section from "~/components/global/Section.astro"
 import PostList from "~/components/PostList.astro"
 import BaseLayout from "~/layouts/BaseLayout.astro"
@@ -6,14 +7,12 @@ import { getPosts } from "~/posts"
 
 export async function getStaticPaths() {
   const posts = await getPosts()
-  const uniqueTags = [...new Set(posts.flatMap(post => post.data.tags))]
+  const uniqueTags = uniq(posts.flatMap(post => post.data.tags))
 
   return uniqueTags.map(tag => ({
     params: { tag },
     props: {
-      posts: posts
-        .filter(post => post.data.tags.includes(tag))
-        .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()),
+      posts: posts.filter(post => post.data.tags.includes(tag)),
     },
   }))
 }

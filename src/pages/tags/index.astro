@@ -1,20 +1,19 @@
 ---
+import { countBy, sortBy } from "@underpin/utils"
 import Section from "~/components/global/Section.astro"
 import TagList from "~/components/TagList.astro"
 import BaseLayout from "~/layouts/BaseLayout.astro"
 import { getPosts } from "~/posts"
 
 const posts = await getPosts()
-const tagCountMap = new Map<string, number>()
+const tagCounts = countBy(
+  posts.flatMap(post => post.data.tags),
+  tag => tag,
+)
 
-for (const post of posts) {
-  for (const tag of post.data.tags) {
-    tagCountMap.set(tag, (tagCountMap.get(tag) ?? 0) + 1)
-  }
-}
-
-const tags = Array.from(tagCountMap, ([tag, count]) => ({ tag, count })).sort((a, b) =>
-  a.tag.localeCompare(b.tag),
+const tags = sortBy(
+  Object.entries(tagCounts).map(([tag, count]) => ({ tag, count })),
+  item => item.tag,
 )
 ---
 

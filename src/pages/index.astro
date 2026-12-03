@@ -1,6 +1,7 @@
 ---
 import { Image } from "astro:assets"
 import { getCollection } from "astro:content"
+import { sortBy } from "@underpin/utils"
 import avatar from "~/assets/piotr-kulpinski-avatar.svg"
 import Section from "~/components/global/Section.astro"
 import TextLink from "~/components/global/TextLink.astro"
@@ -9,15 +10,13 @@ import ProjectList from "~/components/ProjectList.astro"
 import BaseLayout from "~/layouts/BaseLayout.astro"
 import { getPosts } from "~/posts"
 
-const allPosts = await getPosts()
+const posts = (await getPosts()).slice(0, 5)
 const allProjects = await getCollection("projects")
 
-const posts = allPosts
-  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
-  .slice(0, 5)
-
-const projects = allProjects.sort(
-  (a, b) => b.data.year - a.data.year || (b.data.month ?? 0) - (a.data.month ?? 0),
+const projects = sortBy(
+  allProjects,
+  [project => project.data.year, project => project.data.month ?? 0],
+  { order: "desc" },
 )
 ---
 
