@@ -1,20 +1,80 @@
+import { loadRenderers } from "astro:container"
+import { render } from "astro:content"
+import { getContainerRenderer as getMdxRenderer } from "@astrojs/mdx"
+import { getContainerRenderer as getPreactRenderer } from "@astrojs/preact"
 import rss from "@astrojs/rss"
 import type { APIRoute } from "astro"
+import { experimental_AstroContainer as AstroContainer } from "astro/container"
+import { parse } from "node-html-parser"
 import { getPosts } from "~/posts"
 
-export const GET: APIRoute = async () => {
+/**
+ * Turns a post's rendered HTML into markup that works inside a feed reader: drops the dark-mode
+ * copy of themed images, removes interactive islands, and makes every link and image absolute.
+ */
+const toFeedHtml = (html: string, link: URL) => {
+  const root = parse(html)
+
+  // `ThemedImage` renders a light and a dark image. Readers would show both, so keep the light one.
+  for (const image of root.querySelectorAll("img")) {
+    if (image.classList.contains("dark:block")) image.remove()
+  }
+
+  // Islands need the site's scripts to run, which readers never load, so link to the demo instead.
+  for (const island of root.querySelectorAll("astro-island")) {
+    island.replaceWith(`<p><a href="${link}">Try the interactive demo on the website.</a></p>`)
+  }
+
+  for (const element of root.querySelectorAll("script, style")) {
+    element.remove()
+  }
+
+  for (const element of root.querySelectorAll("[href], [src]")) {
+    for (const attribute of ["href", "src"]) {
+      const value = element.getAttribute(attribute)
+      // Absolute URLs stay untouched, so the serializer leaves their attributes as they were.
+      if (value && !URL.canParse(value)) element.setAttribute(attribute, new URL(value, link).href)
+    }
+  }
+
+  // Responsive candidates point at relative paths, and readers do fine with the single `src`.
+  for (const element of root.querySelectorAll("[srcset]")) {
+    element.removeAttribute("srcset")
+  }
+
+  return root.toString()
+}
+
+export const GET: APIRoute = async ({ site }) => {
   const posts = await getPosts()
+  const sorted = posts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+
+  const renderers = await loadRenderers([getMdxRenderer(), getPreactRenderer()])
+  const container = await AstroContainer.create({ renderers })
+  const siteUrl = site ?? new URL(import.meta.env.SITE)
+
+  const items = await Promise.all(
+    sorted.map(async post => {
+      const { Content } = await render(post)
+      const html = await container.renderToString(Content)
+      const link = new URL(`/posts/${post.id}/`, siteUrl)
+
+      return {
+        title: post.data.title,
+        pubDate: post.data.pubDate,
+        description: post.data.description,
+        link: link.href,
+        content: toFeedHtml(html, link),
+        categories: post.data.tags,
+      }
+    }),
+  )
 
   return rss({
-    title: "Astro Learner | Blog",
-    description: "My journey learning Astro",
-    site: import.meta.env.SITE,
-    items: posts.map(post => ({
-      title: post.data.title,
-      pubDate: post.data.pubDate,
-      description: post.data.description,
-      link: `/posts/${post.id}/`,
-    })),
+    title: "Piotr Kulpinski's Blog",
+    description: "Notes on software, SEO, open source, and shipping small things.",
+    site: siteUrl,
+    items,
     customData: "<language>en-us</language>",
   })
 }
