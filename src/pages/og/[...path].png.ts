@@ -1,7 +1,7 @@
+import { countBy, formatCount, formatDate } from "@underpin/utils"
 import type { APIRoute, GetStaticPaths } from "astro"
 import { type PageCardInput, renderHomeCard, renderPageCard } from "~/og/card"
 import { getPosts } from "~/posts"
-import { formatDate } from "~/utils"
 
 interface PageCard extends PageCardInput {
   kind: "page"
@@ -13,20 +13,17 @@ interface HomeCard {
 
 type Props = PageCard | HomeCard
 
-function pluralize(count: number, word: string) {
-  return `${count} ${word}${count === 1 ? "" : "s"}`
-}
-
 /**
  * One Open Graph image per page: `/og/home.png`, `/og/posts/<id>.png`, `/og/posts.png`,
  * `/og/tags.png` and `/og/tags/<tag>.png`. `BaseLayout` points each page at its own.
  */
 export const getStaticPaths = (async () => {
   const posts = await getPosts()
-  const tags = Map.groupBy(
+  const tagCounts = countBy(
     posts.flatMap(post => post.data.tags),
     tag => tag,
   )
+  const tags = Object.entries(tagCounts)
 
   const postCards = posts.map(post => ({
     params: { path: `posts/${post.id}` },
@@ -39,14 +36,14 @@ export const getStaticPaths = (async () => {
     } satisfies PageCard,
   }))
 
-  const tagCards = [...tags].map(([tag, items]) => ({
+  const tagCards = tags.map(([tag, count]) => ({
     params: { path: `tags/${tag}` },
     props: {
       kind: "page",
       seed: tag,
       eyebrow: "Tag",
       title: `#${tag}`,
-      footer: pluralize(items.length, "post"),
+      footer: formatCount(count, "post"),
     } satisfies PageCard,
   }))
 
@@ -59,7 +56,7 @@ export const getStaticPaths = (async () => {
         seed: "posts",
         eyebrow: "Writing",
         title: "Notes on software, SEO, open source, and shipping small things.",
-        footer: pluralize(posts.length, "post"),
+        footer: formatCount(posts.length, "post"),
       } satisfies PageCard,
     },
     {
@@ -69,7 +66,7 @@ export const getStaticPaths = (async () => {
         seed: "tags",
         eyebrow: "Tags",
         title: "Browse posts by topic.",
-        footer: pluralize(tags.size, "tag"),
+        footer: formatCount(tags.length, "tag"),
       } satisfies PageCard,
     },
     ...postCards,

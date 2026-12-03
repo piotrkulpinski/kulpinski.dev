@@ -1,10 +1,10 @@
-import { loadRenderers } from "astro:container"
-import { render } from "astro:content"
 import { getContainerRenderer as getMdxRenderer } from "@astrojs/mdx"
 import { getContainerRenderer as getPreactRenderer } from "@astrojs/preact"
 import rss from "@astrojs/rss"
 import type { APIRoute } from "astro"
 import { experimental_AstroContainer as AstroContainer } from "astro/container"
+import { loadRenderers } from "astro:container"
+import { render } from "astro:content"
 import { parse } from "node-html-parser"
 import { getPosts } from "~/posts"
 
@@ -12,7 +12,7 @@ import { getPosts } from "~/posts"
  * Turns a post's rendered HTML into markup that works inside a feed reader: drops the dark-mode
  * copy of themed images, removes interactive islands, and makes every link and image absolute.
  */
-const toFeedHtml = (html: string, link: URL) => {
+function toFeedHtml(html: string, link: URL) {
   const root = parse(html)
 
   // `ThemedImage` renders a light and a dark image. Readers would show both, so keep the light one.
@@ -47,14 +47,13 @@ const toFeedHtml = (html: string, link: URL) => {
 
 export const GET: APIRoute = async ({ site }) => {
   const posts = await getPosts()
-  const sorted = posts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
 
   const renderers = await loadRenderers([getMdxRenderer(), getPreactRenderer()])
   const container = await AstroContainer.create({ renderers })
   const siteUrl = site ?? new URL(import.meta.env.SITE)
 
   const items = await Promise.all(
-    sorted.map(async post => {
+    posts.map(async post => {
       const { Content } = await render(post)
       const html = await container.renderToString(Content)
       const link = new URL(`/posts/${post.id}/`, siteUrl)

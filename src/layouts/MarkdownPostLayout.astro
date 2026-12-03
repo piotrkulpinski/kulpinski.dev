@@ -3,7 +3,7 @@ import { Image } from "astro:assets"
 import type { InferEntrySchema } from "astro:content"
 import Arrow from "~/components/global/Arrow.astro"
 import Prose from "~/components/global/Prose.astro"
-import { formatDate } from "~/utils"
+import { formatDate } from "@underpin/utils"
 
 type Props = InferEntrySchema<"posts"> & { slug: string }
 

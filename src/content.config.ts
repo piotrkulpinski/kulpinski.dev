@@ -1,5 +1,5 @@
-import { defineCollection, z } from "astro:content"
 import { file, glob } from "astro/loaders"
+import { defineCollection, z } from "astro:content"
 
 const postsCollection = defineCollection({
   loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/posts" }),

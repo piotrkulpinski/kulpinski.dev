@@ -4,8 +4,7 @@ import PostList from "~/components/PostList.astro"
 import BaseLayout from "~/layouts/BaseLayout.astro"
 import { getPosts } from "~/posts"
 
-const allPosts = await getPosts()
-const posts = allPosts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+const posts = await getPosts()
 
 const years = Map.groupBy(posts, post => post.data.pubDate.getFullYear())
 ---

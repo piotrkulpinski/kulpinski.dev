@@ -3,7 +3,6 @@
   "version": "0.0.1",
   "private": true,
   "type": "module",
-  "packageManager": "bun@1.4.5",
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev --remote",
@@ -11,9 +10,10 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "lint": "bun biome check --write .",
-    "format": "bun biome format --write .",
-    "postinstall": "astro sync"
+    "lint": "oxlint --fix .",
+    "format": "oxfmt --write .",
+    "postinstall": "astro sync",
+    "format:check": "oxfmt --check ."
   },
   "dependencies": {
     "@astrojs/markdown-remark": "^7.3.10",
@@ -23,6 +23,7 @@
     "@astrojs/sitemap": "^3.7.7",
     "@fontsource-variable/geist-mono": "^5.3.0",
     "@tailwindcss/vite": "^4.3.5",
+    "@underpin/utils": "^3.8.0",
     "astro": "^7.4.14",
     "astro-seo": "^1.2.0",
     "deepmerge": "^4.3.1",
@@ -32,13 +33,16 @@
     "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.10",
     "@cloudflare/workers-types": "^5.20261201.1",
     "@fontsource/geist-mono": "^5.3.0",
     "@tailwindcss/typography": "^0.5.20",
+    "@underpin/config": "^1.16.1",
     "ogier": "1.8.1",
+    "oxfmt": "^0.81.0",
+    "oxlint": "^1.96.0",
     "rehype-external-links": "^3.0.0",
     "sharp": "^0.35.6",
     "typescript": "^7.0.2"
-  }
+  },
+  "packageManager": "bun@1.4.5"
 }

@@ -1,3 +1,4 @@
+import { sortBy } from "@underpin/utils"
 import { getCollection } from "astro:content"
 
 /**
@@ -8,8 +9,10 @@ const includeDrafts =
   import.meta.env.DEV || (!!process.env.CF_PAGES_BRANCH && process.env.CF_PAGES_BRANCH !== "main")
 
 /**
- * Returns the posts this build publishes.
+ * Returns the posts this build publishes, newest first.
  */
-export const getPosts = () => {
-  return getCollection("posts", ({ data }) => includeDrafts || !data.isDraft)
+export async function getPosts() {
+  const posts = await getCollection("posts", ({ data }) => includeDrafts || !data.isDraft)
+
+  return sortBy(posts, post => post.data.pubDate, { order: "desc" })
 }
