@@ -13,7 +13,8 @@ import { getPosts } from "~/posts"
  * copy of themed images, removes interactive islands, and makes every link and image absolute.
  */
 function toFeedHtml(html: string, link: URL) {
-  const root = parse(html)
+  // By default the parser keeps `<pre>` contents as raw text. Shiki's spans inside it need parsing.
+  const root = parse(html, { blockTextElements: { script: true, noscript: true, style: true } })
 
   // `ThemedImage` renders a light and a dark image. Readers would show both, so keep the light one.
   for (const image of root.querySelectorAll("img")) {
@@ -23,6 +24,15 @@ function toFeedHtml(html: string, link: URL) {
   // Islands need the site's scripts to run, which readers never load, so link to the demo instead.
   for (const island of root.querySelectorAll("astro-island")) {
     island.replaceWith(`<p><a href="${link}">Try the interactive demo on the website.</a></p>`)
+  }
+
+  // Shiki wraps every token in a span colored with the site's CSS variables. Readers have neither the
+  // variables nor, usually, inline styles, so plain code reads the same at a fraction of the size.
+  for (const pre of root.querySelectorAll("pre.astro-code")) {
+    const language = pre.getAttribute("data-language")
+    const className = language ? ` class="language-${language}"` : ""
+    const code = pre.text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
+    pre.replaceWith(`<pre><code${className}>${code}</code></pre>`)
   }
 
   for (const element of root.querySelectorAll("script, style")) {
