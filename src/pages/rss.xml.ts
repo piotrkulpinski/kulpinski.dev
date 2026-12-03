@@ -56,8 +56,8 @@ export const GET: APIRoute = async ({ site }) => {
   )
 
   return rss({
-    title: "Astro Learner | Blog",
-    description: "My journey learning Astro",
+    title: "Piotr Kulpinski's Blog",
+    description: "Notes on software, SEO, open source, and shipping small things.",
     site: siteUrl,
     items,
     customData: "<language>en-us</language>",
