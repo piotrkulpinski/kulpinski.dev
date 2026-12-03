@@ -1,5 +1,6 @@
 // @ts-check
 import { writeFile } from "node:fs/promises"
+import { unified } from "@astrojs/markdown-remark"
 import mdx from "@astrojs/mdx"
 import preact from "@astrojs/preact"
 import sitemap from "@astrojs/sitemap"
@@ -34,7 +35,7 @@ export default defineConfig({
   compressHTML: true,
   markdown: {
     shikiConfig: { theme: "css-variables" },
-    rehypePlugins: [[rehypeExternalLinks, { target: "_blank" }]],
+    processor: unified({ rehypePlugins: [[rehypeExternalLinks, { target: "_blank" }]] }),
   },
   env: {
     schema: {
