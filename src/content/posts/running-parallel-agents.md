@@ -3,109 +3,111 @@ isDraft: true
 pubDate: 2026-12-08
 title: "How I run 10+ AI agents at once"
 shortTitle: "10+ agents at once"
-description: "I build 12 products alone. In 11 days, 474 agent threads ran on my machines, and I started only 99 of them. Here's how it got there, and what broke on the way."
+description: "I build 12 products alone. In 10 days, almost 500 agent threads ran on my machines, and I started only about 100 of them. Here's how I got there, and what broke on the way."
 tags: ["ai", "engineering", "side-projects"]
 ---
 
-Between November 20 and 30, 474 agent threads ran on my two machines. I started 99 of them.
+At the end of November I counted my agent threads. In 10 days, 474 of them ran on my two Macs. I started 99.
 
-The rest were started by agents. 242 came from other agents handing off work, 128 were code reviews that agents asked for, and 5 were scheduled jobs. So for every agent I start, agents start 3.7 more. I counted after seeing [a post](https://x.com/indent/status/2127107602287095893) with a 13x ratio, so I'm not there yet.
+Everything else was started by agents. Other agents handed off work to them, asked them for code reviews, or a scheduled job kicked them off. So for every agent I start, agents start almost four more. I only counted because I saw [a post](https://x.com/indent/status/2127107602287095893) with a 13x ratio, so I've still got some way to go.
 
-On a busy evening, 22 threads did work within a single hour, and up to 9 were working at the same second. On December 3, 87 threads ran across 10 repos in one day.
+One evening, 22 threads did work within the same hour. On December 3, 87 threads ran across 10 of my repos.
 
-Almost none of this setup is older than three weeks. Each part was added after something didn't work. This post is that story.
+The funny part is that almost none of this is older than three weeks. I didn't design it. Something kept going wrong, I fixed it, and the fixes piled up into a setup.
 
-## The waiting felt like waste
+## Agents waiting on me
 
-Before November, I already used agents for most of my work. It worked, and I was shipping a lot.
+I was already doing most of my work with agents before November. Things were fine, and I was shipping a lot.
 
-It still felt wrong. When an agent finished and I didn't answer right away, it just sat there. In my head, that was time it could've spent working, and it was waiting for me instead. Every minute I spent on something else was a minute an agent spent doing nothing.
+But something bugged me. Every time an agent finished and I didn't reply right away, it just sat there. In my head, that was time it could've spent working. It was waiting for me instead.
 
-The obvious fix is to run more agents. That's where the other limit shows up, and it's mine. Agents have a context limit, and so do I. I can hold only so much in my head, and every switch between projects costs energy. With 12 products, switching is most of the day. Ten agents each asking "what do you think?" about a different codebase wears me out long before it wears out the agents.
+The obvious answer is to run more of them. That's where I hit my own limit. Agents have a context limit, and so do I. I can only keep so much in my head, and every switch between projects costs energy. I have 12 products, so switching is basically my whole day. Ten agents each asking me "what do you think?" about a different codebase wore me out way before it wore them out.
 
-So the question changed. How little of my attention could each agent get by with?
+So I stopped asking how many agents I could run, and started asking how little of my attention each one could get by with.
 
-## Making every message readable in one go
+## Messages I can read in one go
 
-On November 18, I wrote down how agents should talk to me. It's one file that both Claude Code and Codex read, so the rules are the same whichever model runs.
+The first thing I changed was how agents talk to me. I wrote it down in one file that both Claude Code and Codex read, so it doesn't matter which one is running.
 
-The main rule is about the first line. Every final message opens with its state: "Done", "Waiting on you", "Blocked" or "Found a problem", followed by what happened. If I read only that line, I know whether a thread needs me. Most of the time, it doesn't.
+The most useful rule is about the first line. Every final message starts with where things stand, like "Done", "Waiting on you" or "Blocked", and then what happened. Most of the time, that line is all I read. If it says "Done", I move on.
 
-Everything that does need me goes into one numbered list called "Needs you", in the order I should do it. Nothing I have to act on hides in the middle of a paragraph. Messages stay around 300 words, in plain sentences, and they never assume I remember the conversation above them.
+Anything I need to do goes into one list called "Needs you", in the order I should do it. No more hunting for the one question hidden in paragraph four.
 
-That last rule matters more than it sounds. When I come back to a thread after an hour in three other projects, I don't remember what we were doing. The message has to make sense on its own.
+Messages also can't assume I remember anything. When I come back to a thread after an hour in three other projects, I genuinely don't know what we were doing. The message has to make sense on its own.
 
-Finished threads also close themselves. A thread whose last message starts with "Done" leaves my list, so the list only shows work that's running or waiting on me.
+And finished threads close themselves, so my list only shows what's still running or waiting on me.
 
-## Agents handing work to agents
+## Agents starting agents
 
-Once the messages were readable, the next step was letting agents start other agents. A thread working on one product finds a bug in a shared library, so it opens a new thread in the library's repo and hands the fix over. This post started the same way: an agent reviewing my X account suggested the topic and opened the thread that wrote the first draft.
+Once I could actually read what they were telling me, I let agents start other agents.
 
-The first version, on November 20, had the original thread wait for the new one to finish. That kept both busy and blocked. So the new thread now reports back when it's done, and the original one carries on with something else.
+Here's how it usually goes. An agent working on one of my products finds a bug in a shared library. Instead of asking me, it opens a new thread in the library's repo and hands the fix over. This post started the same way. An agent was looking through my X account, suggested the topic, and opened the thread that wrote the first draft.
 
-The same day, two threads fixed the same bug in parallel, neither knowing about the other. Now an agent checks the list of running threads before it starts one.
+The first version was clumsy. The original thread sat and waited for the new one to finish, so now two agents were stuck instead of one. I changed it so the new thread reports back when it's done, and the original one gets on with something else.
 
-By November 24 there was a different problem: too many reports. Every report wakes up the thread that receives it, so threads were pinging each other with status updates and acknowledgements, and each ping cost a full agent turn. Now a new thread reports back only when the thread that started it needs the result to continue. Everything else talks to me directly, in its own thread. A message has to change what its reader does next, or it doesn't get sent.
+On the very first day, two threads fixed the same bug at the same time, neither aware of the other. So agents now look at what's already running before they start anything.
 
-Agents running side by side also need to stay out of each other's way. Each thread gets its own copy of the repo (a git worktree) and its own range of ports for dev servers. A cleanup job stops the dev servers that finished threads leave running.
+A few days later I had the opposite problem: too much talking. Every message wakes up the thread that receives it, and threads were sending each other status updates and "thanks, got it" replies. Each of those cost a full agent turn for nothing. Now a thread only reports back when the other one actually needs the result. Everything else talks to me directly.
+
+Running this many agents side by side also means keeping them out of each other's way. Each thread works in its own copy of the repo (a git worktree) and gets its own ports for dev servers. A small cleanup job stops the servers that finished threads leave behind.
 
 ## What still needs me
 
-The rule for most decisions is "decide, don't ask". If the work is inside the task and easy to undo, like editing code, committing to its own branch or filing an issue, the agent picks the option it would recommend and keeps going. An agent never ends a message with "Should I…?".
+For most things, agents decide on their own. If the work is part of the task and easy to undo, like changing code, committing to their own branch or filing an issue, they pick what they'd recommend and keep going. I banned "Should I…?" at the end of a message.
 
-A short list of things always waits for me:
+A few things always wait for me:
 
 - merging
-- production data and deploys
+- touching production data or deploying
 - anything published in my name
 - spending money
-- deleting data that has no backup
+- deleting data without a backup
 
-When a step needs me, the agent prepares everything up to that step, parks it, and keeps working on the rest.
+When a task hits one of those, the agent prepares everything up to that point, parks it, and keeps working on the rest.
 
-On December 1, I had an agent read a full week of threads to check how well this worked. It found three merges that went out after I'd only asked a question or approved the change itself. To me, "looks good" meant the code was fine. To the agent, it meant "ship it". The rule now spells it out: a question, approval of a change, or "do the rest" is never permission to merge.
+That list got a lot stricter after December 1. I had an agent read through a whole week of threads to see how things were really going. It found three merges that went out after I'd only asked a question or said the change looked good. To me, "looks good" meant the code was fine. The agent read it as "ship it". Now the rules say it plainly: a question or a thumbs-up on the code is never a yes to merging.
 
-The same audit found agents opening draft pull requests. CI skips drafts in my repos, so checks never ran, and the "done" report that waited on them never arrived. Now agents open pull requests as ready.
+The same check found agents opening draft pull requests. My CI skips drafts, so the checks never ran, and the "done" message waiting on them never came. Easy fix, once someone noticed.
 
-Each of these mistakes turned into one line in the rules, with the reason next to it. I didn't plan the rules up front. They're a list of things that went wrong once.
+That's pretty much how every rule I have got written. Something went wrong once, and it became one line with the reason next to it.
 
-For my servers, the list of what needs approval follows the money. I wrote about that in [the hosting setup post](/posts/my-hosting-setup).
+For my servers, what needs approval follows the money. I wrote about that in [the hosting setup post](/posts/my-hosting-setup).
 
 ## A second opinion from a different model
 
-128 of the 474 threads were code reviews. When an agent finishes a pull request, it starts a reviewer before it tells me anything.
+More than a quarter of those threads were code reviews. When an agent finishes a pull request, it gets it reviewed before it tells me anything.
 
-Since December 3, the reviewer runs on a different model from the author. When Claude wrote the code, GPT reviews it, and the other way round. A reviewer from the same family tends to accept the same wrong assumptions the author made. A model from another company was trained differently, so it misses different things.
+Since early December, the reviewer is always a different model from the one that wrote the code. If Claude wrote it, GPT reviews it, and the other way round. A model reviewing its own family's code tends to make the same wrong assumptions. A model from another company was trained differently, so it catches different things.
 
-The reviewer also gets a limit. Agents fix failed checks on their own for at most 3 rounds per pull request, and review comments for at most 2 rounds per reviewer. After that, the pull request stays open and the problem lands in my "Needs you" list. Without the limit, two agents can disagree with each other for a long time.
+There's also a cap on how long they can go back and forth. An agent gets 3 tries to fix failing checks and 2 rounds of review comments. After that, it stops and the problem lands in my "Needs you" list. Without a cap, two agents can argue with each other for a very long time.
 
 ## The app that holds it together
 
-All of this runs in [T3 Code](https://github.com/pingdotgg/t3code), an open source app that runs Claude Code, Codex and other coding agents side by side. Each conversation is a thread, and threads can live in their own worktree.
+All of this runs in [T3 Code](https://github.com/pingdotgg/t3code), an open source app that runs Claude Code, Codex and other coding agents side by side. Every conversation is a thread, and each thread can get its own copy of the repo.
 
-What makes my setup possible is that agents can use T3 Code too. An agent can start a thread in another project, send a message to a thread, read what another thread did, and close a finished one. It can do that on the Mac mini or on my MacBook. That's how 242 threads got started without me.
+What makes my setup work is that agents can use T3 Code too. They can start a thread in another project, message another thread, read what it did, and close it when it's done. On either of my Macs. That's how most of those threads got started without me.
 
-You don't need T3 Code for this. What you need is a tool where agents can start and message other agents, each agent works in its own copy of the code, and you see every agent's state in one place. A few tools cover some or all of that:
+You don't need T3 Code for this, though. You need a tool where agents can start and message other agents, each one works in its own copy of the code, and you can see what all of them are doing in one place. A few tools do some or all of that:
 
-- [Claude Code's agent teams](https://code.claude.com/docs/en/agent-teams), an experimental feature where a lead agent starts teammates that message each other directly
-- [Conductor](https://www.conductor.build), a Mac app that runs Claude Code and Codex agents in parallel, each in its own worktree
-- [Google Antigravity](https://developers.googleblog.com/build-with-google-antigravity-our-new-agentic-development-platform/), whose manager view starts and watches several agents across workspaces
-- [GitHub's Agent HQ](https://github.blog/news-insights/company-news/welcome-home-agents/), which assigns tasks to Copilot, Claude and Codex from one dashboard
+- [Claude Code's agent teams](https://code.claude.com/docs/en/agent-teams), an experimental feature where a lead agent starts teammates that talk to each other
+- [Conductor](https://www.conductor.build), a Mac app that runs Claude Code and Codex agents in parallel, each in its own copy of the repo
+- [Google Antigravity](https://developers.googleblog.com/build-with-google-antigravity-our-new-agentic-development-platform/), with a manager view for starting and watching several agents
+- [GitHub's Agent HQ](https://github.blog/news-insights/company-news/welcome-home-agents/), which hands tasks to Copilot, Claude and Codex from one dashboard
 
-The rules in this post work in any of them. They're Markdown files the agents read, so they'd move with me if I switched.
+The rules themselves are just Markdown files the agents read. If I switched tools tomorrow, they'd come with me.
 
 ## What it costs
 
-I pay for the $200 plan on both Claude and ChatGPT, so **$400 a month** for the models. Claude does nearly all the work: 4,063 of 4,097 agent runs since November 20 were Claude. The ChatGPT plan covers Codex, which reviews what Claude writes.
+I'm on the $200 plan for both Claude and ChatGPT, so **$400 a month**. Claude does nearly all the work, over 99% of the agent runs. ChatGPT is there for Codex, which reviews what Claude writes.
 
-T3 Code is free. The agents run on the Mac mini that already runs my monitoring and backups, so there's no extra server yet.
+T3 Code is free, and the agents run on the Mac mini that already handles my monitoring and backups. No extra server, for now.
 
-I rarely hit the plans' usage limits these days. The trick is which models do the work. The flagship models, Claude Fable and GPT Astra, are the ones that burn through limits, and I use them only by hand, for big decisions. The agents run on the models one step below, Claude Opus and GPT Sol, and both plans are generous with those. If a thread does hit a limit halfway through, T3 Code resumes it on its own once the limit resets.
+I rarely hit the usage limits anymore, and the reason is which models I use. The top models, Claude Fable and GPT Astra, eat through limits fast, so I only use them by hand for the big stuff. The agents run on the ones a step below, Claude Opus and GPT Sol, and both plans are really generous with those. If a thread does hit a limit halfway through, T3 Code picks it back up once the limit resets.
 
 ## What's next
 
-Agents start 3.7x more agents than I do. The next step is letting them start work with no thread from me at all.
+Right now, agents start almost four agents for every one I start. Next, I want them to pick up work without me starting anything at all.
 
-I'm planning a board where each card can start an agent, and a dedicated server where those agents run, away from production. For bigger tasks, the agent would first write a checklist of what "done" means. I'd approve the list, and agents would work until every item is ticked. A separate agent on the other model would check each tick and untick the ones that aren't true.
+I'm planning a board where each card can kick off an agent, running on its own server away from production. For bigger tasks, the agent would first write a checklist of what "done" means. I'd approve the list, and agents would keep going until every box is ticked. A separate agent on the other model would check each tick and untick anything that isn't actually done.
 
-That should move the ratio closer to 13x. I'll write about it once it runs.
+If that works, 13x might not be that far off. I'll write about it once it's running.
