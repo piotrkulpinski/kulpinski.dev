@@ -97,12 +97,15 @@ What makes my setup work is that agents can use T3 Code too. They can start a th
 
 You don't need T3 Code for this, though. You need a tool where agents can start and message other agents, each one works in its own copy of the code, and you can see what all of them are doing in one place.
 
-Two other open source apps work on the same idea. Both run Claude Code, Codex and most other coding agents, and both let an agent split a task and start other agents to do the parts:
+A few other apps work on the same idea. They all run Claude Code, Codex and most other coding agents, and they all let an agent start other agents and hand them parts of the work:
 
 - [Orca](https://github.com/stablyai/orca), a desktop app for Mac, Windows and Linux, with a command-line tool your agents can call
+- [Paseo](https://github.com/getpaseo/paseo), which runs on your desktop, in the terminal and on your phone, and lets agents launch and talk to other agents across providers
 - [Paradev](https://github.com/ParadevAI/Paradev), formerly Superset, a Mac app with a command-line tool and an MCP server for the same thing
 
-If you'd rather start every agent yourself, [Emdash](https://github.com/generalaction/emdash) (a desktop app) and [Claude Squad](https://github.com/smtg-ai/claude-squad) (a terminal app) run several agents side by side, each in its own copy of the repo. You'd just be the one handing out the work.
+If you'd rather start every agent yourself, [Emdash](https://github.com/generalaction/emdash) runs several agents side by side, each in its own copy of the repo. You'd just be the one handing out the work.
+
+I compared 14 of these tools in more detail on OpenAlternative: [the best AI coding agent orchestrators](https://openalternative.co/blog/best-ai-coding-agent-orchestrators).
 
 The rules themselves are just Markdown files the agents read. If I switched tools tomorrow, they'd come with me.
 
