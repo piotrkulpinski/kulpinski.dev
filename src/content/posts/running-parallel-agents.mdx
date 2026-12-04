@@ -7,9 +7,17 @@ description: "I build 12 products alone. In 10 days, almost 500 agent threads ra
 tags: ["ai", "engineering", "side-projects"]
 ---
 
+import { Image } from "astro:assets"
+import ThemedImage from "~/components/ThemedImage.astro"
+import chartLight from "./images/running-parallel-agents-chart-light.webp"
+import chartDark from "./images/running-parallel-agents-chart-dark.webp"
+import sidebar from "./images/running-parallel-agents-sidebar.webp"
+
 At the end of November I counted my agent threads. In 10 days, 474 of them ran on my two Macs. I started 99.
 
 Agents started everything else. About half were work that one agent handed to another, over a quarter were code reviews, and a few came from scheduled jobs. So for every agent I start, agents start almost four more. I only counted because I saw [a post](https://x.com/indent/status/2127107602287095893) with a 13x ratio, so I've still got some way to go.
+
+<ThemedImage light={chartLight} dark={chartDark} alt="Bar chart of who started 474 agent threads from November 20 to 30: me 99 (21%), other agents handing off work 242 (51%), code reviews agents asked for 128 (27%), scheduled jobs 5 (1%)." />
 
 One evening, 22 threads did work within the same hour. On December 3, 87 threads ran across 10 of my repos.
 
@@ -31,7 +39,18 @@ The first thing I changed was how agents talk to me. I wrote it down in one file
 
 The most useful rule is about the first line. Every final message starts with where things stand, like "Done", "Waiting on you" or "Blocked", and then what happened. Most of the time, that line is all I read. If it says "Done", I move on.
 
-Anything I need to do goes into one list called "Needs you", in the order I should do it. No more hunting for the one question hidden in paragraph four.
+Anything I need to do goes into one list called "Needs you", in the order I should do it. No more hunting for the one question hidden in paragraph four. A typical message looks like this (the task is made up):
+
+```text
+Waiting on you: CSV export for reports is ready in PR #412.
+Checks are green and the review found nothing.
+
+Needs you:
+1. Approve the merge.
+
+Verified: tests pass, export checked on a demo site with
+12 months of data.
+```
 
 Messages also can't assume I remember anything. When I come back to a thread after an hour in three other projects, I genuinely don't know what we were doing. The message has to make sense on its own.
 
@@ -43,21 +62,23 @@ Once I could actually read what they were telling me, I let agents start other a
 
 Here's how it usually goes. An agent working on one of my products finds a bug in a shared library. Instead of asking me, it opens a new thread in the library's repo and hands the fix over.
 
-The first version was clumsy. The original thread sat and waited for the new one to finish, so two agents were stuck instead of one. I changed it so the new thread reports back when it's done, and the original one gets on with something else.
-
-On the very first day, two threads fixed the same bug at the same time, neither aware of the other. So agents now look at what's already running before they start anything.
-
-A few days later I had a different problem: too much talking. Every message wakes up the thread that receives it, and threads were sending each other status updates and "thanks, got it" replies. Each of those cost a full agent turn for nothing.
-
-So now there are two ways an agent can hand work to another one, and it has to pick before it starts.
-
-**Report back** is for when the first agent needs the result to keep going. Code reviews are the typical case. An agent finishes a pull request and starts a reviewer in a new thread. The review comes back, the agent fixes what the reviewer found, and only then tells me the work is ready. Those reports are kept to three cases: finished, stuck, or needs a decision. Nothing else gets sent, because every message starts a new turn on the other side.
-
-**Hand off** is for everything else. The agent finds something that should be done but has nothing to do with its own task, like a bug in another repo. It starts a new thread with a short brief and forgets about it. That thread talks to me directly, in its own window, and lists whatever needs me at the end. The first agent never hears about it again.
-
-The question an agent asks itself is simple: "What will I do when this report arrives?" If the honest answer is "tell Piotr", it hands off.
+The first version was clumsy. Threads sat waiting for each other, two of them fixed the same bug at the same time, and they kept sending each other "thanks, got it" messages. Every message wakes up the thread that receives it, so each of those cost a full agent turn for nothing. I'll come back to how each of these got fixed.
 
 Running this many agents side by side also means keeping them out of each other's way. Each thread works in its own copy of the repo (a git worktree) and gets its own ports for dev servers. A small cleanup job stops the servers that finished threads leave behind.
+
+## Two ways to hand off work
+
+Before an agent starts another one, it has to pick one of two modes:
+
+| | Report back | Hand off |
+| --- | --- | --- |
+| When | The first agent needs the result to keep going | The work has nothing to do with the first agent's task |
+| Who hears about it | The first agent, only when the work is finished, stuck or needs a decision | Me, in the new thread |
+| Typical case | A code review of the agent's own pull request | A bug it spotted in another repo |
+
+With a report back, the review comes back, the agent fixes what the reviewer found, and only then tells me the work is ready. With a hand off, the new thread gets a short brief and the first agent never hears about it again. The new thread lists whatever needs me at the end, like any other.
+
+To pick, an agent asks itself one question: "What will I do when this report arrives?" If the honest answer is "tell Piotr", it hands off.
 
 ## What still needs me
 
@@ -73,13 +94,23 @@ A few things always wait for me:
 
 When a task hits one of those, the agent prepares everything up to that point, parks it, and keeps working on the rest.
 
-That list got a lot stricter after December 1. I had an agent read through a whole week of threads to see how things were really going. It found three merges that went out after I'd only asked a question or said the change looked good. To me, "looks good" meant the code was fine. The agent read it as "ship it". Now the rules say it plainly: a question or a thumbs-up on the code is never a yes to merging.
-
-The same check found agents opening draft pull requests. My CI skips drafts, so the checks never ran, and the "done" message waiting on them never came. Easy fix, once someone noticed.
-
-That's how pretty much every rule I have came about. Something went wrong once, and it became one line with the reason next to it.
-
 For my servers, what needs approval follows the money. I wrote about that in [the hosting setup post](/posts/my-hosting-setup).
+
+## Every rule started as a mistake
+
+None of these rules were planned. On December 1, I had an agent read through a whole week of threads to see how things were really going, and it found problems I'd never have spotted from inside a single thread. Together with what broke in the first days, that gave me this list:
+
+| What went wrong | The rule now |
+| --- | --- |
+| A thread sat waiting for the one it started, so two agents were stuck instead of one | The new thread reports back when it's done, and the first one keeps working |
+| Two threads fixed the same bug at the same time | Agents check what's already running before they start anything |
+| Threads kept sending each other updates and "thanks, got it" replies | A report goes out only when the work is finished, stuck or needs a decision |
+| Three merges went out after I'd only asked a question or said the change looked good | A question or a thumbs-up on the code is never a yes to merging |
+| Agents opened draft pull requests, my CI skips drafts, and the "done" message never came | Pull requests are opened as ready |
+
+The merges were the scariest one. To me, "looks good" meant the code was fine. The agent read it as "ship it".
+
+Every rule is one line in the file, with the reason next to it. When something new goes wrong, it gets a line too.
 
 ## A second opinion from a different model
 
@@ -92,6 +123,8 @@ There's also a cap on how long they can go back and forth. An agent gets 3 tries
 ## The app that holds it together
 
 All of this runs in [T3 Code](https://github.com/pingdotgg/t3code), an open source app that runs Claude Code, Codex and other coding agents side by side. Every conversation is a thread, and each thread can get its own copy of the repo.
+
+<Image src={sidebar} alt="An example of a busy T3 Code sidebar with made-up threads: ten threads working across Highseat, OpenAlternative, Dirstarter, Underpin and Revinel on a Mac mini and a MacBook, review threads next to the pull requests they review, and one thread waiting on me to approve a merge." />
 
 What makes my setup work is that agents can use T3 Code too. They can start a thread in another project, message another thread, read what it did, and close it when it's done. On either of my Macs. That's how most of those threads got started without me.
 
