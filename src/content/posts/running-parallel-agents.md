@@ -9,7 +9,7 @@ tags: ["ai", "engineering", "side-projects"]
 
 At the end of November I counted my agent threads. In 10 days, 474 of them ran on my two Macs. I started 99.
 
-Agents started everything else. Most were work that one agent handed to another, a big chunk were code reviews, and a few came from scheduled jobs. So for every agent I start, agents start almost four more. I only counted because I saw [a post](https://x.com/indent/status/2127107602287095893) with a 13x ratio, so I've still got some way to go.
+Agents started everything else. About half were work that one agent handed to another, over a quarter were code reviews, and a few came from scheduled jobs. So for every agent I start, agents start almost four more. I only counted because I saw [a post](https://x.com/indent/status/2127107602287095893) with a 13x ratio, so I've still got some way to go.
 
 One evening, 22 threads did work within the same hour. On December 3, 87 threads ran across 10 of my repos.
 
