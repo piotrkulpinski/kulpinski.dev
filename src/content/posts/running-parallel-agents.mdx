@@ -17,7 +17,7 @@ At the end of November I counted my agent threads. In 10 days, 474 of them ran o
 
 Agents started everything else. About half were work that one agent handed to another, over a quarter were code reviews, and a few came from scheduled jobs. So for every agent I start, agents start almost four more. I only counted because I saw [a post](https://x.com/indent/status/2127107602287095893) with a 13x ratio, so I've still got some way to go.
 
-<ThemedImage light={chartLight} dark={chartDark} alt="Bar chart of who started 474 agent threads from November 20 to 30: me 99 (21%), other agents handing off work 242 (51%), code reviews agents asked for 128 (27%), scheduled jobs 5 (1%)." />
+<ThemedImage light={chartLight} dark={chartDark} alt="Dithered bar chart of who started 474 agent threads from November 20 to 30: me 99 (21%), agent hand-offs 242 (51%), code reviews 128 (27%), scheduled jobs 5 (1%)." />
 
 One evening, 22 threads did work within the same hour. On December 3, 87 threads ran across 10 of my repos.
 
@@ -68,15 +68,11 @@ Running this many agents side by side also means keeping them out of each other'
 
 ## Two ways to hand off work
 
-Before an agent starts another one, it has to pick one of two modes:
+Before an agent starts another one, it has to pick one of two modes.
 
-| | Report back | Hand off |
-| --- | --- | --- |
-| When | The first agent needs the result to keep going | The work has nothing to do with the first agent's task |
-| Who hears about it | The first agent, only when the work is finished, stuck or needs a decision | Me, in the new thread |
-| Typical case | A code review of the agent's own pull request | A bug it spotted in another repo |
+**Report back** is for when the first agent needs the result to keep going. Code reviews are the typical case. An agent finishes a pull request and starts a reviewer in a new thread. The review comes back, the agent fixes what the reviewer found, and only then tells me the work is ready. Those reports are kept to three cases: finished, stuck, or needs a decision. Nothing else gets sent, because every message starts a new turn on the other side.
 
-With a report back, the review comes back, the agent fixes what the reviewer found, and only then tells me the work is ready. With a hand off, the new thread gets a short brief and the first agent never hears about it again. The new thread lists whatever needs me at the end, like any other.
+**Hand off** is for everything else. The agent finds something that should be done but has nothing to do with its own task, like a bug in another repo. It starts a new thread with a short brief and forgets about it. That thread talks to me directly, in its own window, and lists whatever needs me at the end. The first agent never hears about it again.
 
 To pick, an agent asks itself one question: "What will I do when this report arrives?" If the honest answer is "tell Piotr", it hands off.
 
@@ -124,7 +120,7 @@ There's also a cap on how long they can go back and forth. An agent gets 3 tries
 
 All of this runs in [T3 Code](https://github.com/pingdotgg/t3code), an open source app that runs Claude Code, Codex and other coding agents side by side. Every conversation is a thread, and each thread can get its own copy of the repo.
 
-<Image src={sidebar} alt="An example of a busy T3 Code sidebar with made-up threads: ten threads working across Highseat, OpenAlternative, Dirstarter, Underpin and Revinel on a Mac mini and a MacBook, review threads next to the pull requests they review, and one thread waiting on me to approve a merge." />
+<Image src={sidebar} alt="An example of a busy T3 Code sidebar with made-up threads: six threads working across Highseat, OpenAlternative, Dirstarter and Revinel on a Mac mini and a MacBook, review threads next to the pull requests they review, and one thread waiting on me to approve a merge." />
 
 What makes my setup work is that agents can use T3 Code too. They can start a thread in another project, message another thread, read what it did, and close it when it's done. On either of my Macs. That's how most of those threads got started without me.
 
