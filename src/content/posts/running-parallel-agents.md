@@ -41,7 +41,7 @@ And finished threads close themselves, so my list only shows what's still runnin
 
 Once I could actually read what they were telling me, I let agents start other agents.
 
-Here's how it usually goes. An agent working on one of my products finds a bug in a shared library. Instead of asking me, it opens a new thread in the library's repo and hands the fix over. This post started the same way. An agent was looking through my X account, suggested the topic, and opened the thread that wrote the first draft.
+Here's how it usually goes. An agent working on one of my products finds a bug in a shared library. Instead of asking me, it opens a new thread in the library's repo and hands the fix over.
 
 The first version was clumsy. The original thread sat and waited for the new one to finish, so now two agents were stuck instead of one. I changed it so the new thread reports back when it's done, and the original one gets on with something else.
 
@@ -51,7 +51,7 @@ A few days later I had the opposite problem: too much talking. Every message wak
 
 So now there are two ways an agent can hand work to another one, and it has to pick before it starts.
 
-**Report back** is for when the first agent needs the result to keep going. The numbers in this post are an example. The agent writing the draft could only read the Mac mini's data, so it started a thread on my MacBook to count the rest. That thread sent its numbers back, and the first agent put them in the post. Those reports are kept to three cases: finished, stuck, or needs a decision. Nothing else gets sent, because every message starts a new turn on the other side.
+**Report back** is for when the first agent needs the result to keep going. Code reviews are the typical case. An agent finishes a pull request and starts a reviewer in a new thread. The review comes back, the agent fixes what it found, and only then tells me the work is ready. Those reports are kept to three cases: finished, stuck, or needs a decision. Nothing else gets sent, because every message starts a new turn on the other side.
 
 **Hand off** is for everything else. The agent finds something that should be done but has nothing to do with its own task, like a bug in another repo. It starts a new thread with a short brief and forgets about it. That thread talks to me directly, in its own window, and lists whatever needs me at the end. The first agent never hears about it again.
 
