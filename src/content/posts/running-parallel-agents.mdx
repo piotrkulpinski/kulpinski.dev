@@ -13,7 +13,7 @@ import chartLight from "./images/running-parallel-agents-chart-light.webp"
 import chartDark from "./images/running-parallel-agents-chart-dark.webp"
 import sidebar from "./images/running-parallel-agents-sidebar.webp"
 
-At the end of November I counted my agent threads. In 10 days, 474 of them ran on my two Macs. I started 99.
+At the end of November I counted my agent threads. In 10 days, 474 of them ran on my two Macs. **I started 99.**
 
 Agents started everything else. About half were work that one agent handed to another, over a quarter were code reviews, and a few came from scheduled jobs. So for every agent I start, agents start almost four more. I only counted because I saw [a post](https://x.com/indent/status/2127107602287095893) with a 13x ratio, so I've still got some way to go.
 
@@ -37,9 +37,13 @@ So I stopped asking how many agents I could run, and started asking how little o
 
 The first thing I changed was how agents talk to me. I wrote it down in one file that both Claude Code and Codex read, so it doesn't matter which one is running.
 
-The most useful rule is about the first line. Every final message starts with where things stand, like "Done", "Waiting on you" or "Blocked", and then what happened. Most of the time, that line is all I read. If it says "Done", I move on.
+Three rules do most of the work:
 
-Anything I need to do goes into one list called "Needs you", in the order I should do it. No more hunting for the one question hidden in paragraph four. A typical message looks like this (the task is made up):
+- **First line:** every final message starts with where things stand, like "Done", "Waiting on you" or "Blocked", and then what happened. Most of the time, that line is all I read. If it says "Done", I move on.
+- **Needs you:** anything I need to do goes into one list, in the order I should do it. No more hunting for the one question hidden in paragraph four.
+- **Stands alone:** a message can't assume I remember anything. When I come back to a thread after an hour in three other projects, I genuinely don't know what we were doing.
+
+A typical message looks like this (the task is made up):
 
 ```text
 Waiting on you: CSV export for reports is ready in PR #412.
@@ -51,8 +55,6 @@ Needs you:
 Verified: tests pass, export checked on a demo site with
 12 months of data.
 ```
-
-Messages also can't assume I remember anything. When I come back to a thread after an hour in three other projects, I genuinely don't know what we were doing. The message has to make sense on its own.
 
 And finished threads close themselves, so my list only shows what's still running or waiting on me.
 
@@ -74,7 +76,7 @@ Before an agent starts another one, it has to pick one of two modes.
 
 **Hand off** is for everything else. The agent finds something that should be done but has nothing to do with its own task, like a bug in another repo. It starts a new thread with a short brief and forgets about it. That thread talks to me directly, in its own window, and lists whatever needs me at the end. The first agent never hears about it again.
 
-To pick, an agent asks itself one question: "What will I do when this report arrives?" If the honest answer is "tell Piotr", it hands off.
+To pick, an agent asks itself one question: **"What will I do when this report arrives?"** If the honest answer is "tell Piotr", it hands off.
 
 ## What still needs me
 
