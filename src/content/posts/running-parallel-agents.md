@@ -47,7 +47,15 @@ The first version was clumsy. The original thread sat and waited for the new one
 
 On the very first day, two threads fixed the same bug at the same time, neither aware of the other. So agents now look at what's already running before they start anything.
 
-A few days later I had the opposite problem: too much talking. Every message wakes up the thread that receives it, and threads were sending each other status updates and "thanks, got it" replies. Each of those cost a full agent turn for nothing. Now a thread only reports back when the other one actually needs the result. Everything else talks to me directly.
+A few days later I had the opposite problem: too much talking. Every message wakes up the thread that receives it, and threads were sending each other status updates and "thanks, got it" replies. Each of those cost a full agent turn for nothing.
+
+So now there are two ways an agent can hand work to another one, and it has to pick before it starts.
+
+**Report back** is for when the first agent needs the result to keep going. The numbers in this post are an example. The agent writing the draft could only read the Mac mini's data, so it started a thread on my MacBook to count the rest. That thread sent its numbers back, and the first agent put them in the post. Those reports are kept to three cases: finished, stuck, or needs a decision. Nothing else gets sent, because every message starts a new turn on the other side.
+
+**Hand off** is for everything else. The agent finds something that should be done but has nothing to do with its own task, like a bug in another repo. It starts a new thread with a short brief and forgets about it. That thread talks to me directly, in its own window, and lists whatever needs me at the end. The first agent never hears about it again.
+
+The question an agent asks itself is simple: "What will I do when this report arrives?" If the honest answer is "tell Piotr", it's a hand off.
 
 Running this many agents side by side also means keeping them out of each other's way. Each thread works in its own copy of the repo (a git worktree) and gets its own ports for dev servers. A small cleanup job stops the servers that finished threads leave behind.
 
