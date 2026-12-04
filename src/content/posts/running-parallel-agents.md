@@ -11,7 +11,7 @@ Between November 20 and 30, 474 agent threads ran on my two machines. I started 
 
 The rest were started by agents. 242 came from other agents handing off work, 128 were code reviews that agents asked for, and 5 were scheduled jobs. So for every agent I start, agents start 3.7 more. I counted after seeing [a post](https://x.com/indent/status/2127107602287095893) with a 13x ratio, so I'm not there yet.
 
-On the Mac mini alone, 21 threads did work within a single hour on November 23, and up to 9 were working at the same moment. On December 3 it was 69 threads in one day, across 10 projects. Those numbers are from the mini only. The MacBook runs threads too, and I haven't counted it. [[MacBook numbers, or drop this sentence]]
+On a busy evening, 22 threads did work within a single hour, and up to 9 were working at the same second. On December 3, 87 threads ran across 10 repos in one day.
 
 Almost none of this setup is older than three weeks. Each part was added after something didn't work. This post is that story.
 
@@ -96,7 +96,7 @@ The rules in this post work in any of them. They're Markdown files the agents re
 
 ## What it costs
 
-I pay for the $200 plan on both Claude and ChatGPT, so **$400 a month** for the models. Claude does nearly all the work: on the Mac mini, 2,145 of 2,159 agent runs since November 20 were Claude. The ChatGPT plan covers Codex, which reviews what Claude writes.
+I pay for the $200 plan on both Claude and ChatGPT, so **$400 a month** for the models. Claude does nearly all the work: 4,063 of 4,097 agent runs since November 20 were Claude. The ChatGPT plan covers Codex, which reviews what Claude writes.
 
 T3 Code is free. The agents run on the Mac mini that already runs my monitoring and backups, so there's no extra server yet.
 
