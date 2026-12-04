@@ -100,7 +100,7 @@ I pay for the $200 plan on both Claude and ChatGPT, so **$400 a month** for the 
 
 T3 Code is free. The agents run on the Mac mini that already runs my monitoring and backups, so there's no extra server yet.
 
-[[do you hit the plans' usage limits, and what happens when you do?]]
+I rarely hit the plans' usage limits these days. The trick is which models do the work. The flagship models, Claude Fable and GPT Astra, are the ones that burn through limits, and I use them only by hand, for big decisions. The agents run on the models one step below, Claude Opus and GPT Sol, and both plans are generous with those. If a thread does hit a limit halfway through, T3 Code resumes it on its own once the limit resets.
 
 ## What's next
 
