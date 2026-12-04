@@ -9,7 +9,7 @@ tags: ["ai", "engineering", "side-projects"]
 
 At the end of November I counted my agent threads. In 10 days, 474 of them ran on my two Macs. I started 99.
 
-Everything else was started by agents. Other agents handed off work to them, asked them for code reviews, or a scheduled job kicked them off. So for every agent I start, agents start almost four more. I only counted because I saw [a post](https://x.com/indent/status/2127107602287095893) with a 13x ratio, so I've still got some way to go.
+Agents started everything else. Most were work that one agent handed to another, a big chunk were code reviews, and a few came from scheduled jobs. So for every agent I start, agents start almost four more. I only counted because I saw [a post](https://x.com/indent/status/2127107602287095893) with a 13x ratio, so I've still got some way to go.
 
 One evening, 22 threads did work within the same hour. On December 3, 87 threads ran across 10 of my repos.
 
@@ -21,7 +21,7 @@ I was already doing most of my work with agents before November. Things were fin
 
 But something bugged me. Every time an agent finished and I didn't reply right away, it just sat there. In my head, that was time it could've spent working. It was waiting for me instead.
 
-The obvious answer is to run more of them. That's where I hit my own limit. Agents have a context limit, and so do I. I can only keep so much in my head, and every switch between projects costs energy. I have 12 products, so switching is basically my whole day. Ten agents each asking me "what do you think?" about a different codebase wore me out way before it wore them out.
+The obvious answer is to run more of them. That's where I hit my own limit. Agents have a context limit, and so do I. I can only keep so much in my head, and every switch between projects costs energy. I have 12 products, so switching is basically my whole day. Ten agents each asking me "what do you think?" about a different codebase wore me out fast.
 
 So I stopped asking how many agents I could run, and started asking how little of my attention each one could get by with.
 
@@ -43,19 +43,19 @@ Once I could actually read what they were telling me, I let agents start other a
 
 Here's how it usually goes. An agent working on one of my products finds a bug in a shared library. Instead of asking me, it opens a new thread in the library's repo and hands the fix over.
 
-The first version was clumsy. The original thread sat and waited for the new one to finish, so now two agents were stuck instead of one. I changed it so the new thread reports back when it's done, and the original one gets on with something else.
+The first version was clumsy. The original thread sat and waited for the new one to finish, so two agents were stuck instead of one. I changed it so the new thread reports back when it's done, and the original one gets on with something else.
 
 On the very first day, two threads fixed the same bug at the same time, neither aware of the other. So agents now look at what's already running before they start anything.
 
-A few days later I had the opposite problem: too much talking. Every message wakes up the thread that receives it, and threads were sending each other status updates and "thanks, got it" replies. Each of those cost a full agent turn for nothing.
+A few days later I had a different problem: too much talking. Every message wakes up the thread that receives it, and threads were sending each other status updates and "thanks, got it" replies. Each of those cost a full agent turn for nothing.
 
 So now there are two ways an agent can hand work to another one, and it has to pick before it starts.
 
-**Report back** is for when the first agent needs the result to keep going. Code reviews are the typical case. An agent finishes a pull request and starts a reviewer in a new thread. The review comes back, the agent fixes what it found, and only then tells me the work is ready. Those reports are kept to three cases: finished, stuck, or needs a decision. Nothing else gets sent, because every message starts a new turn on the other side.
+**Report back** is for when the first agent needs the result to keep going. Code reviews are the typical case. An agent finishes a pull request and starts a reviewer in a new thread. The review comes back, the agent fixes what the reviewer found, and only then tells me the work is ready. Those reports are kept to three cases: finished, stuck, or needs a decision. Nothing else gets sent, because every message starts a new turn on the other side.
 
 **Hand off** is for everything else. The agent finds something that should be done but has nothing to do with its own task, like a bug in another repo. It starts a new thread with a short brief and forgets about it. That thread talks to me directly, in its own window, and lists whatever needs me at the end. The first agent never hears about it again.
 
-The question an agent asks itself is simple: "What will I do when this report arrives?" If the honest answer is "tell Piotr", it's a hand off.
+The question an agent asks itself is simple: "What will I do when this report arrives?" If the honest answer is "tell Piotr", it hands off.
 
 Running this many agents side by side also means keeping them out of each other's way. Each thread works in its own copy of the repo (a git worktree) and gets its own ports for dev servers. A small cleanup job stops the servers that finished threads leave behind.
 
@@ -77,15 +77,15 @@ That list got a lot stricter after December 1. I had an agent read through a who
 
 The same check found agents opening draft pull requests. My CI skips drafts, so the checks never ran, and the "done" message waiting on them never came. Easy fix, once someone noticed.
 
-That's pretty much how every rule I have got written. Something went wrong once, and it became one line with the reason next to it.
+That's how pretty much every rule I have came about. Something went wrong once, and it became one line with the reason next to it.
 
 For my servers, what needs approval follows the money. I wrote about that in [the hosting setup post](/posts/my-hosting-setup).
 
 ## A second opinion from a different model
 
-More than a quarter of those threads were code reviews. When an agent finishes a pull request, it gets it reviewed before it tells me anything.
+More than a quarter of the threads I counted were code reviews. When an agent finishes a pull request, it gets it reviewed before it tells me anything.
 
-Since early December, the reviewer is always a different model from the one that wrote the code. If Claude wrote it, GPT reviews it, and the other way round. A model reviewing its own family's code tends to make the same wrong assumptions. A model from another company was trained differently, so it catches different things.
+Since early December, the reviewer is always a different model from the one that wrote the code. If Claude wrote it, GPT reviews it, and the other way round. A model reviewing code from its own family tends to share the author's wrong assumptions. A model from another company was trained differently, so it catches different things.
 
 There's also a cap on how long they can go back and forth. An agent gets 3 tries to fix failing checks and 2 rounds of review comments. After that, it stops and the problem lands in my "Needs you" list. Without a cap, two agents can argue with each other for a very long time.
 
@@ -101,11 +101,11 @@ A few other apps work on the same idea. They all run Claude Code, Codex and most
 
 - [Orca](https://github.com/stablyai/orca), a desktop app for Mac, Windows and Linux, with a command-line tool your agents can call
 - [Paseo](https://github.com/getpaseo/paseo), which runs on your desktop, in the terminal and on your phone, and lets agents launch and talk to other agents across providers
-- [Paradev](https://github.com/ParadevAI/Paradev), formerly Superset, a Mac app with a command-line tool and an MCP server for the same thing
+- [Paradev](https://github.com/ParadevAI/Paradev), formerly Superset, a Mac app with a command-line tool and an MCP server that agents can use the same way
 
 If you'd rather start every agent yourself, [Emdash](https://github.com/generalaction/emdash) runs several agents side by side, each in its own copy of the repo. You'd just be the one handing out the work.
 
-I compared 14 of these tools in more detail on OpenAlternative: [the best AI coding agent orchestrators](https://openalternative.co/blog/best-ai-coding-agent-orchestrators).
+I compared 14 tools like these in more detail on OpenAlternative: [the best AI coding agent orchestrators](https://openalternative.co/blog/best-ai-coding-agent-orchestrators).
 
 The rules themselves are just Markdown files the agents read. If I switched tools tomorrow, they'd come with me.
 
@@ -121,6 +121,6 @@ I rarely hit the usage limits anymore, and the reason is which models I use. The
 
 Right now, agents start almost four agents for every one I start. Next, I want them to pick up work without me starting anything at all.
 
-I'm planning a board where each card can kick off an agent, running on its own server away from production. For bigger tasks, the agent would first write a checklist of what "done" means. I'd approve the list, and agents would keep going until every box is ticked. A separate agent on the other model would check each tick and untick anything that isn't actually done.
+I'm planning a board where each card can kick off an agent, with the agents running on their own server, away from production. For bigger tasks, the agent would first write a checklist of what "done" means. I'd approve the list, and agents would keep going until every box is ticked. A separate agent on the other model would check each tick and untick anything that isn't actually done.
 
 If that works, 13x might not be that far off. I'll write about it once it's running.
