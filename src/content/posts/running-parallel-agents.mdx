@@ -35,7 +35,7 @@ So I stopped asking how many agents I could run, and started asking how little o
 
 ## Messages I can read in one go
 
-The first thing I changed was how agents talk to me. I wrote it down in one file that both Claude Code and Codex read, so it doesn't matter which one is running.
+The first thing I changed was how agents talk to me. I wrote the rules down in one file that both Claude Code and Codex read, so it doesn't matter which one is running.
 
 Three rules do most of the work:
 
@@ -56,7 +56,7 @@ Verified: tests pass, export checked on a demo site with
 12 months of data.
 ```
 
-And finished threads close themselves, so my list only shows what's still running or waiting on me.
+Finished threads also close themselves, so my thread list only shows what's still running or waiting on me.
 
 ## Agents starting agents
 
@@ -64,7 +64,7 @@ Once I could actually read what they were telling me, I let agents start other a
 
 Here's how it usually goes. An agent working on one of my products finds a bug in a shared library. Instead of asking me, it opens a new thread in the library's repo and hands the fix over.
 
-The first version was clumsy. Threads sat waiting for each other, two of them fixed the same bug at the same time, and they kept sending each other "thanks, got it" messages. Every message wakes up the thread that receives it, so each of those cost a full agent turn for nothing. I'll come back to how each of these got fixed.
+The first version was clumsy. Threads sat waiting for each other, two of them fixed the same bug at the same time, and they kept sending each other "thanks, got it" messages. Every message wakes up the thread that receives it, so each of those cost a full agent turn for nothing. More on how I fixed each of these below.
 
 Running this many agents side by side also means keeping them out of each other's way. Each thread works in its own copy of the repo (a git worktree) and gets its own ports for dev servers. A small cleanup job stops the servers that finished threads leave behind.
 
@@ -74,7 +74,7 @@ Before an agent starts another one, it has to pick one of two modes.
 
 **Report back** is for when the first agent needs the result to keep going. Code reviews are the typical case. An agent finishes a pull request and starts a reviewer in a new thread. The review comes back, the agent fixes what the reviewer found, and only then tells me the work is ready. Those reports are kept to three cases: finished, stuck, or needs a decision. Nothing else gets sent, because every message starts a new turn on the other side.
 
-**Hand off** is for everything else. The agent finds something that should be done but has nothing to do with its own task, like a bug in another repo. It starts a new thread with a short brief and forgets about it. That thread talks to me directly, in its own window, and lists whatever needs me at the end. The first agent never hears about it again.
+**Hand off** is for everything else. The agent finds something that should be done but has nothing to do with its own task, like a bug in another repo. It starts a new thread with a short brief and forgets about it. That thread talks to me directly and lists whatever needs me at the end. The first agent never hears about it again.
 
 To pick, an agent asks itself one question: **"What will I do when this report arrives?"** If the honest answer is "tell Piotr", it hands off.
 
@@ -106,13 +106,13 @@ None of these rules were planned. On December 1, I had an agent read through a w
 | Three merges went out after I'd only asked a question or said the change looked good | A question or a thumbs-up on the code is never a yes to merging |
 | Agents opened draft pull requests, my CI skips drafts, and the "done" message never came | Pull requests are opened as ready |
 
-The merges were the scariest one. To me, "looks good" meant the code was fine. The agent read it as "ship it".
+The merges scared me most. To me, "looks good" meant the code was fine. The agent read it as "ship it".
 
 Every rule is one line in the file, with the reason next to it. When something new goes wrong, it gets a line too.
 
 ## A second opinion from a different model
 
-More than a quarter of the threads I counted were code reviews. When an agent finishes a pull request, it gets it reviewed before it tells me anything.
+More than a quarter of the threads I counted were code reviews. When an agent finishes a pull request, it asks for a review before it tells me anything.
 
 Since early December, the reviewer is always a different model from the one that wrote the code. If Claude wrote it, GPT reviews it, and the other way round. A model reviewing code from its own family tends to share the author's wrong assumptions. A model from another company was trained differently, so it catches different things.
 
@@ -128,7 +128,7 @@ What makes my setup work is that agents can use T3 Code too. They can start a th
 
 You don't need T3 Code for this, though. You need a tool where agents can start and message other agents, each one works in its own copy of the code, and you can see what all of them are doing in one place.
 
-A few other apps work on the same idea. They all run Claude Code, Codex and most other coding agents, and they all let an agent start other agents and hand them parts of the work:
+A few other apps are built on the same idea. They all run Claude Code, Codex and most other coding agents, and they all let an agent start other agents and hand them parts of the work:
 
 - [Orca](https://github.com/stablyai/orca), a desktop app for Mac, Windows and Linux, with a command-line tool your agents can call
 - [Paseo](https://github.com/getpaseo/paseo), which runs on your desktop, in the terminal and on your phone, and lets agents launch and talk to other agents across providers
@@ -146,7 +146,7 @@ I'm on the $200 plan for both Claude and ChatGPT, so **$400 a month**. Claude do
 
 T3 Code is free, and the agents run on the Mac mini that already handles my monitoring and backups. No extra server, for now.
 
-I rarely hit the usage limits anymore, and the reason is which models I use. The top models, Claude Fable and GPT Astra, eat through limits fast, so I only use them by hand for the big stuff. The agents run on the ones a step below, Claude Opus and GPT Sol, and both plans are really generous with those. If a thread does hit a limit halfway through, T3 Code picks it back up once the limit resets.
+I rarely hit the usage limits anymore, because of which models I use. The top models, Claude Fable and GPT Astra, eat through limits fast, so I only use them by hand for the big stuff. The agents run on the ones a step below, Claude Opus and GPT Sol, and both plans are really generous with those. If a thread does hit a limit halfway through, T3 Code picks it back up once the limit resets.
 
 ## What's next
 
