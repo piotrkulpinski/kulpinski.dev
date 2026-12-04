@@ -95,12 +95,14 @@ All of this runs in [T3 Code](https://github.com/pingdotgg/t3code), an open sour
 
 What makes my setup work is that agents can use T3 Code too. They can start a thread in another project, message another thread, read what it did, and close it when it's done. On either of my Macs. That's how most of those threads got started without me.
 
-You don't need T3 Code for this, though. You need a tool where agents can start and message other agents, each one works in its own copy of the code, and you can see what all of them are doing in one place. A few tools do some or all of that:
+You don't need T3 Code for this, though. You need a tool where agents can start and message other agents, each one works in its own copy of the code, and you can see what all of them are doing in one place.
 
-- [Claude Code's agent teams](https://code.claude.com/docs/en/agent-teams), an experimental feature where a lead agent starts teammates that talk to each other
-- [Conductor](https://www.conductor.build), a Mac app that runs Claude Code and Codex agents in parallel, each in its own copy of the repo
-- [Google Antigravity](https://developers.googleblog.com/build-with-google-antigravity-our-new-agentic-development-platform/), with a manager view for starting and watching several agents
-- [GitHub's Agent HQ](https://github.blog/news-insights/company-news/welcome-home-agents/), which hands tasks to Copilot, Claude and Codex from one dashboard
+Two other open source apps work on the same idea. Both run Claude Code, Codex and most other coding agents, and both let an agent split a task and start other agents to do the parts:
+
+- [Orca](https://github.com/stablyai/orca), a desktop app for Mac, Windows and Linux, with a command-line tool your agents can call
+- [Paradev](https://github.com/ParadevAI/Paradev), formerly Superset, a Mac app with a command-line tool and an MCP server for the same thing
+
+If you'd rather start every agent yourself, [Emdash](https://github.com/generalaction/emdash) (a desktop app) and [Claude Squad](https://github.com/smtg-ai/claude-squad) (a terminal app) run several agents side by side, each in its own copy of the repo. You'd just be the one handing out the work.
 
 The rules themselves are just Markdown files the agents read. If I switched tools tomorrow, they'd come with me.
 
