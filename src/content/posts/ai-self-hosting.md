@@ -52,6 +52,8 @@ It's a fork of an open source project that turns open map data into isometric ci
 
 Nothing about it makes money. It runs on the same setup as everything else, so it costs me close to nothing to keep online. Because keeping it online is nearly free, I'm willing to start things like this.
 
+The same server also runs the hosted version of [Slype](https://slype.io/?utm_source=kulpinski.dev&utm_medium=blog&utm_campaign=self-hosting), my new open source link shortener.
+
 ## Not everything should be self-hosted
 
 The agents made it cheap to try things, which also makes it easy to keep things that should go. So I ask one question: would I notice if this service were gone?
