@@ -12,7 +12,7 @@
         "@astrojs/sitemap": "^3.7.7",
         "@fontsource-variable/geist-mono": "^5.3.0",
         "@tailwindcss/vite": "^4.3.5",
-        "@underpin/utils": "^3.8.0",
+        "@underpin/utils": "^3.8.3",
         "astro": "^7.4.14",
         "astro-seo": "^1.2.0",
         "deepmerge": "^4.3.1",
@@ -25,7 +25,7 @@
         "@cloudflare/workers-types": "^5.20261201.1",
         "@fontsource/geist-mono": "^5.3.0",
         "@tailwindcss/typography": "^0.5.20",
-        "@underpin/config": "^1.16.1",
+        "@underpin/config": "^2.0.1",
         "ogier": "1.8.1",
         "oxfmt": "^0.81.0",
         "oxlint": "^1.96.0",
@@ -564,9 +564,9 @@
 
     "@typescript/typescript-win32-x64": ["@typescript/typescript-win32-x64@7.0.2", "", { "os": "win32", "cpu": "x64" }, "sha512-0BQ3HkAHHlKLSp1qRvf3SUhGpGsDuhB/jgFw75guyqbxJqEaS0Cw/VFO8i2nHglJUzQCRtMMR/IBAKE3ETMC4g=="],
 
-    "@underpin/config": ["@underpin/config@1.16.1", "", { "peerDependencies": { "@commitlint/cli": ">=21", "@commitlint/config-conventional": ">=21", "conventional-changelog-conventionalcommits": ">=10", "eslint-plugin-better-tailwindcss": ">=4", "knip": ">=6", "lefthook": ">=2", "oxfmt": ">=0.58", "oxlint": ">=1.73", "semantic-release": ">=25", "typescript": ">=5" }, "optionalPeers": ["@commitlint/cli", "@commitlint/config-conventional", "conventional-changelog-conventionalcommits", "eslint-plugin-better-tailwindcss", "knip", "lefthook", "oxfmt", "oxlint", "semantic-release", "typescript"], "bin": { "kodeks": "bin/underpin.js", "underpin": "bin/underpin.js" } }, "sha512-jxge6XZHl+43Ohk1fGDulzfusBSDy+P5oK8AiOOA8PCtjVlx5GBkNV4l9FCFPLYm6R8jAzty/Er4KeEJ06/2pg=="],
+    "@underpin/config": ["@underpin/config@2.0.1", "", { "peerDependencies": { "@commitlint/cli": ">=21", "@commitlint/config-conventional": ">=21", "conventional-changelog-conventionalcommits": ">=10", "eslint-plugin-better-tailwindcss": ">=4", "knip": ">=6", "lefthook": ">=2", "oxfmt": ">=0.58", "oxlint": ">=1.73", "semantic-release": ">=25", "typescript": ">=5" }, "optionalPeers": ["@commitlint/cli", "@commitlint/config-conventional", "conventional-changelog-conventionalcommits", "eslint-plugin-better-tailwindcss", "knip", "lefthook", "oxfmt", "oxlint", "semantic-release", "typescript"], "bin": { "kodeks": "bin/underpin.js", "underpin": "bin/underpin.js" } }, "sha512-QuJkzKq0yuf3HGCMOJJw3wrXWVEdHQK1OnMEOV+nAPPa2XwXClTjidi19JX2ePULEmAjR/jybPqXMc8wFIgMHA=="],
 
-    "@underpin/utils": ["@underpin/utils@3.8.0", "", { "dependencies": { "@sindresorhus/slugify": "^3.0.1" } }, "sha512-iRkM2Oj5utqieEJ8iEd/tFDjpzlttJPCQBh4IqMmZX8HHVpytOMYxL31xH+b9SzXzwv4XPWIH9fMj6oAkFHpug=="],
+    "@underpin/utils": ["@underpin/utils@3.8.3", "", { "dependencies": { "@sindresorhus/slugify": "^3.0.1" } }, "sha512-MS+iqb0JOAcS+U4vKa0ztxIfWSwiamt8cBBRFgt3TKrXvG2PUomAtDwS4wqID3emetAFNoZUSb8SceLUQZADiw=="],
 
     "@ungap/structured-clone": ["@ungap/structured-clone@1.3.0", "", {}, "sha512-WmoN8qaIAo7WTYWbAZuG8PYEhn5fkz7dZrqTBZ7dtt//lL2Gwms1IcnQ5yHqjDfX8Ft5j4YzDM23f87zBfDe9g=="],
 
