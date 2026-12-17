@@ -152,6 +152,9 @@ const square = {
   svg: `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="24" viewBox="0 0 14 24"><rect y="5" width="14" height="14" fill="${colors.accent}"/></svg>`,
 }
 
+// The domain stands in for the name, so no card needs both.
+const header = { text: "PIOTRKULPINSKI.COM", icon: square }
+
 const fonts = Promise.all([
   getFontFiles("inter", 500),
   getFontFiles("inter", 400),
@@ -245,7 +248,7 @@ export async function renderPageCard({ seed, eyebrow, title, footer }: PageCardI
   const { page } = await renderers
 
   const card: Card = {
-    header: { text: "PIOTR KULPINSKI", icon: square },
+    header,
     eyebrow,
     title,
     footer: { text: footer.toUpperCase() },
@@ -301,9 +304,8 @@ export async function renderHomeCard() {
   }
 
   const card: Card = {
-    header: { text: "PIOTR KULPINSKI", icon: square },
+    header,
     title: HOME_LINES.join(" "),
-    footer: { text: "KULPINSKI.DEV" },
     extra: lines,
   }
 
