@@ -28,7 +28,7 @@ With agents, removing things got boring in a good way. An agent can search every
 
 Here's what has gone since September:
 
-- **Plausible**, the analytics I self-hosted for my sites. Every site now reports to [Highseat](https://highseat.com/?utm_source=kulpinski.dev&utm_medium=blog&utm_campaign=self-hosting), my own analytics product, with its full history imported. The old data sits in an archive on R2 and on the mini.
+- **Plausible**, the analytics I self-hosted for my sites. Every site now reports to [Highseat](https://highseat.com/?utm_source=piotrkulpinski.com&utm_medium=blog&utm_campaign=self-hosting), my own analytics product, with its full history imported. The old data sits in an archive on R2 and on the mini.
 - **n8n**, the automation tool. Its jobs became plain scripts, and the last one, a bot that likes posts on Bluesky, moved over in late November.
 - **Multica**, a platform I ran agent jobs on. The jobs run on the mini's own scheduler now.
 - **Four servers.** Two cloud servers in September, when everything moved onto the one dedicated machine. An ARM server in November, after the last client site on it moved to shared hosting. And the CI runner on the mini, which I'll come back to.
@@ -52,7 +52,7 @@ It's a fork of an open source project that turns open map data into isometric ci
 
 Nothing about it makes money. It runs on the same setup as everything else, so it costs me close to nothing to keep online. Because keeping it online is nearly free, I'm willing to start things like this.
 
-The same server also runs the hosted version of [Slype](https://slype.io/?utm_source=kulpinski.dev&utm_medium=blog&utm_campaign=self-hosting), my new open source link shortener.
+The same server also runs the hosted version of [Slype](https://slype.io/?utm_source=piotrkulpinski.com&utm_medium=blog&utm_campaign=self-hosting), my new open source link shortener.
 
 ## Not everything should be self-hosted
 

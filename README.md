@@ -1,4 +1,4 @@
-# Astro & Tailwind CSS Theme for kulpinski.dev
+# Astro & Tailwind CSS Theme for piotrkulpinski.com
 
 ## Template Integrations
 

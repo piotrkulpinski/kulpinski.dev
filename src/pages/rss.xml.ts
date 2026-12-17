@@ -68,11 +68,17 @@ export const GET: APIRoute = async ({ site }) => {
       const html = await container.renderToString(Content)
       const link = new URL(`/posts/${post.id}/`, siteUrl)
 
+      // Keep the IDs readers saved before the domain move so old posts stay read.
+      const legacyPost = post.data.pubDate < new Date("2026-12-17")
+
       return {
         title: post.data.title,
         pubDate: post.data.pubDate,
         description: post.data.description,
         link: link.href,
+        customData: legacyPost
+          ? `<guid isPermaLink="true">https://kulpinski.dev${link.pathname}</guid>`
+          : undefined,
         content: toFeedHtml(html, link),
         categories: post.data.tags,
       }
