@@ -18,14 +18,13 @@ interface LineBox {
 }
 
 /**
- * Highlights its text with a left-to-right Bayer gradient that fades a light wash of the accent
- * into the background. The highlight reveals once the phrase is 40% in view.
+ * Highlights its text with accent dither cells on the page background, densest at the start of
+ * the line and thinning out to the right. The highlight reveals once the phrase is 40% in view.
  */
 class DitherMark extends HTMLElement {
   private canvas = document.createElement("canvas")
   private context = this.canvas.getContext("2d")
-  private from: Rgb = [0, 0, 0]
-  private to: Rgb = [0, 0, 0]
+  private color: Rgb = [0, 0, 0]
   private progress = 0
   private cleanup: (() => void)[] = []
 
@@ -83,9 +82,8 @@ class DitherMark extends HTMLElement {
     const accent = readColor(this, "--accent")
     const background = readColor(this, "--bg")
 
-    // A light wash of the accent, so the text keeps its own color and stays readable.
-    this.from = mix(background, accent, 0.36)
-    this.to = mix(background, accent, 0.12)
+    // Half-strength accent cells, so the text keeps its own color and stays readable.
+    this.color = mix(background, accent, 0.5)
   }
 
   private draw() {
@@ -116,8 +114,12 @@ class DitherMark extends HTMLElement {
           continue
         }
 
-        const color = threshold < Math.max(0, (position - 0.1) / 0.9) ? this.to : this.from
-        paint(image.data, (y * columns + x) * 4, color)
+        // Tops out at a checkerboard, so even the dense end reads as dither, not a filled box.
+        if (threshold >= 0.5 * (1 - Math.max(0, (position - 0.1) / 0.9))) {
+          continue
+        }
+
+        paint(image.data, (y * columns + x) * 4, this.color)
       }
     }
 

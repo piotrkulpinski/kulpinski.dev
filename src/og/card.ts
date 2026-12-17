@@ -24,8 +24,8 @@ const HEIGHT = 630
 const CELL = 6
 
 // The home headline, broken into the lines the card draws, each under its own highlight.
-const HOME_LINES = ["I build software products", "and keep them running."]
-const HOME_TITLE_SIZE = 56
+const HOME_LINES = ["I design, build and run", "my own software products"]
+const HOME_TITLE_SIZE = 50
 const HOME_LINE_HEIGHT = 1.12
 
 // The gap ogier puts between the title and the element passed as `extra`.
@@ -116,7 +116,8 @@ function renderField(seed: string) {
 }
 
 /**
- * The `dither-mark` highlight: a left-to-right Bayer blend between two washes of the accent.
+ * The `dither-mark` highlight: accent cells on the card's paper, densest at the left and capped
+ * at a checkerboard.
  */
 function renderWash(width: number, height: number) {
   const paper = parseHex(colors.paper)
@@ -125,8 +126,9 @@ function renderWash(width: number, height: number) {
   return renderDither(
     width,
     height,
-    [mix(paper, accent, 0.12), mix(paper, accent, 0.36)],
-    (column, _row, columns) => Math.max(0, (column / Math.max(1, columns - 1) - 0.1) / 0.9),
+    [mix(paper, accent, 0.5), paper],
+    (column, _row, columns) =>
+      0.5 * (1 - Math.max(0, (column / Math.max(1, columns - 1) - 0.1) / 0.9)),
   )
 }
 
