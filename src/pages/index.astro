@@ -18,9 +18,27 @@ const projects = sortBy(
   [project => project.data.year, project => project.data.month ?? 0],
   { order: "desc" },
 )
+
+// Tells search engines who the site is about: the photo they may show beside the name, and the
+// profiles that belong to the same person.
+const person = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: "Piotr Kulpinski",
+  url: new URL("/", Astro.site).toString(),
+  image: new URL("/piotr-kulpinski.jpg", Astro.site).toString(),
+  description: "I design, build and run my own software products",
+  sameAs: [
+    "https://x.com/piotrkulpinski",
+    "https://bsky.app/profile/kulpinski.dev",
+    "https://github.com/piotrkulpinski",
+    "https://www.linkedin.com/in/piotrkulpinski",
+  ],
+}
 ---
 
 <BaseLayout>
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(person)} />
   <section
     class="reveal grid gap-x-8 gap-y-6 sm:grid-cols-[8rem_minmax(0,1fr)]"
     style="--i: 0"
