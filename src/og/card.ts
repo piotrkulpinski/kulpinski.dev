@@ -24,7 +24,7 @@ const HEIGHT = 630
 const CELL = 6
 
 // The home headline, broken into the lines the card draws, each under its own highlight.
-const HOME_LINES = ["I build software products", "and run them end to end."]
+const HOME_LINES = ["I build software products", "and keep them running."]
 const HOME_TITLE_SIZE = 56
 const HOME_LINE_HEIGHT = 1.12
 
