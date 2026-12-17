@@ -15,7 +15,7 @@ But for those 46 days, everything I run was one more failure away from gone. So 
 
 ## Why one server
 
-All 12 of my apps run on one dedicated server at Hetzner: [OpenAlternative](https://openalternative.co), [EuroAlternative](https://euroalternative.eu), [Highseat](https://highseat.com/?utm_source=kulpinski.dev&utm_medium=blog&utm_campaign=one-server), [Revinel](https://revinel.com), DevSuite, Dirstarter and the rest, plus every database behind them.
+All 12 of my apps run on one dedicated server at Hetzner: [OpenAlternative](https://openalternative.co), [EuroAlternative](https://euroalternative.eu), [Highseat](https://highseat.com/?utm_source=piotrkulpinski.com&utm_medium=blog&utm_campaign=one-server), [Revinel](https://revinel.com), DevSuite, Dirstarter and the rest, plus every database behind them.
 
 It costs **€59 a month** for 64 GB of RAM, and my apps use under 10. It was a deal Hetzner no longer sells, so I can't even order a second one at that price.
 

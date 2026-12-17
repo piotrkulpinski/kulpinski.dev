@@ -15,7 +15,7 @@ I'm not a DevOps person. I build products, and I want the boring parts to stay b
 
 ## One server for everything
 
-All 12 of my apps run on one dedicated server at Hetzner. That's [OpenAlternative](https://openalternative.co), [EuroAlternative](https://euroalternative.eu), [Highseat](https://highseat.com/?utm_source=kulpinski.dev&utm_medium=blog&utm_campaign=setup), [Revinel](https://revinel.com), [DevSuite](https://devsuite.co), [Dirstarter](https://dirstarter.com) and the smaller ones, plus every database behind them.
+All 12 of my apps run on one dedicated server at Hetzner. That's [OpenAlternative](https://openalternative.co), [EuroAlternative](https://euroalternative.eu), [Highseat](https://highseat.com/?utm_source=piotrkulpinski.com&utm_medium=blog&utm_campaign=setup), [Revinel](https://revinel.com), [DevSuite](https://devsuite.co), [Dirstarter](https://dirstarter.com) and the smaller ones, plus every database behind them.
 
 It costs **€59 a month**. For that I get 64 GB of RAM, and my apps use under 10. It was a deal Hetzner doesn't offer anymore, so I treat this machine with care.
 
